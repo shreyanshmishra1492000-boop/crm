@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#6254e7">
+  <title>JV Land CRM — Deal dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="hero">
+      <div class="hero-inner">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">🏡</div>
+          <div>
+            <h1>JV Land CRM</h1>
+            <p>Your land deals, moving forward.</p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button class="icon-button theme-toggle" id="theme-toggle" aria-label="Toggle dark mode" title="Toggle dark mode">🌙</button>
+          <button class="button button-white" id="header-add">＋ Add Contact</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <section class="kpi-grid" id="kpi-grid" aria-label="Deal overview"></section>
+
+      <section class="pipeline-panel panel">
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow">DEAL FLOW</span>
+            <h2>Pipeline stages</h2>
+          </div>
+          <button class="text-button" id="clear-stage">View all <span aria-hidden="true">→</span></button>
+        </div>
+        <div class="pipeline-strip" id="pipeline-strip"></div>
+      </section>
+
+      <section class="contacts-panel panel">
+        <div class="section-heading contacts-heading">
+          <div>
+            <span class="eyebrow">YOUR PORTFOLIO</span>
+            <h2>Land contacts <span class="result-total" id="result-total"></span></h2>
+          </div>
+          <button class="button button-primary desktop-add" id="toolbar-add">＋ Add Contact</button>
+        </div>
+        <div class="toolbar">
+          <label class="search-wrap">
+            <span aria-hidden="true">⌕</span>
+            <input id="search-input" type="search" placeholder="Search JV ID, REA, location, phone..." autocomplete="off">
+          </label>
+          <select id="stage-filter" aria-label="Filter by stage">
+            <option value="">All stages</option>
+          </select>
+          <select id="feasibility-filter" aria-label="Filter by feasibility owner">
+            <option value="">All feasibility owners</option>
+          </select>
+          <div class="toolbar-spacer"></div>
+          <div class="view-toggle" role="group" aria-label="Contact view">
+            <button type="button" class="view-button active" data-view="table" aria-label="Table view" title="Table view">☷</button>
+            <button type="button" class="view-button" data-view="grid" aria-label="Grid view" title="Grid view">▦</button>
+          </div>
+          <button class="button button-quiet" id="export-button"><span aria-hidden="true">⇩</span> Export CSV</button>
+        </div>
+        <div id="contacts-view" class="contacts-view"></div>
+      </section>
+
+      <footer class="footer">JV Land CRM <span>·</span> Made for better deals</footer>
+    </main>
+  </div>
+
+  <dialog id="contact-dialog" class="modal contact-modal">
+    <div class="modal-heading">
+      <div><span class="eyebrow" id="contact-dialog-eyebrow">NEW OPPORTUNITY</span><h2 id="contact-dialog-title">Add contact</h2></div>
+      <button class="icon-button close-dialog" type="button" aria-label="Close">×</button>
+    </div>
+    <form id="contact-form" novalidate>
+      <div class="form-grid">
+        <label>JV ID <span class="required">*</span><input name="jv_id" required maxlength="80" placeholder="e.g. 2026.OCT.143"></label>
+        <label>Feasibility by<input name="feasibility_by" maxlength="120" placeholder="Team member"></label>
+        <label>REA name <span class="required">*</span><input name="rea_name" required maxlength="160" placeholder="Contact person"></label>
+        <label>Phone <span class="required">*</span><input name="phone" type="tel" required maxlength="50" placeholder="Phone number"></label>
+        <label>Rating<input name="rating" maxlength="12" placeholder="e.g. 3*"></label>
+        <label>Google Maps pin<input name="google_pin" type="url" maxlength="500" placeholder="https://maps.google.com/..."></label>
+        <label class="full-field">Location <span class="required">*</span><input name="location" required maxlength="300" placeholder="Village, taluk, district"></label>
+        <label>Area<input name="area" maxlength="120" placeholder="e.g. 2 Acres"></label>
+        <label>Road width<input name="road_width" maxlength="120" placeholder="e.g. 40ft"></label>
+        <label>Goodwill<input name="goodwill" maxlength="160" placeholder="e.g. 3 cr or TBD"></label>
+        <label>Goodwill value (Cr)<input name="goodwill_value_cr" type="number" step="0.01" min="0" value="0"></label>
+        <label>Sharing ratio<input name="sharing_ratio" maxlength="80" placeholder="e.g. 60:40:00"></label>
+        <label>LOI sent<select name="loi_sent"><option>No</option><option>Yes</option></select></label>
+        <label>MOU<select name="mou"><option>No</option><option>Yes</option></select></label>
+        <label>JDA / LLP<select name="jda_llp"><option>No</option><option>Yes</option></select></label>
+        <label>Stage<select name="status" id="form-status"></select></label>
+        <label>Updated by<input name="updated_by" maxlength="120" placeholder="Optional"></label>
+      </div>
+      <p class="form-error" id="form-error" role="alert"></p>
+      <div class="modal-actions"><button type="button" class="button button-quiet close-dialog">Cancel</button><button type="submit" class="button button-primary" id="save-contact">Save contact</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="notes-dialog" class="modal notes-modal">
+    <div class="modal-heading">
+      <div><span class="eyebrow">DEAL ACTIVITY</span><h2>Notes</h2><p class="modal-subtitle" id="notes-contact-title"></p></div>
+      <button class="icon-button close-dialog" type="button" aria-label="Close">×</button>
+    </div>
+    <div class="notes-list" id="notes-list"></div>
+    <form id="note-form" class="note-form">
+      <label for="note-text">Add a note</label>
+      <textarea id="note-text" rows="3" maxlength="4000" placeholder="Write an update about this deal..."></textarea>
+      <div class="modal-actions"><button type="button" class="button button-quiet close-dialog">Close</button><button type="submit" class="button button-primary">Add note</button></div>
+    </form>
+  </dialog>
+
+  <div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="true"></div>
+  <script src="/static/app.js" defer></script>
+</body>
+</html>
